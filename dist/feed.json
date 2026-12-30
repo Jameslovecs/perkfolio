@@ -1,0 +1,159 @@
+{
+  "updated": "2026-12-30T23:12:15+00:00",
+  "sources": {
+    "plat": {
+      "matched": [
+        "Uberplat",
+        "lululemonplat",
+        "Resyplat",
+        "CLEAR+plat"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:04+00:00"
+    },
+    "gold": {
+      "matched": [
+        "Ubergold",
+        "Dunkin’gold"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:04+00:00"
+    },
+    "delta": {
+      "matched": [
+        "Delta Staysdelta",
+        "Resydelta"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:04+00:00"
+    },
+    "hilton": {
+      "matched": [
+        "Hiltonhilton"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:04+00:00"
+    },
+    "aspire": {
+      "matched": [
+        "Hilton Resortsaspire"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:05+00:00"
+    },
+    "csp": {
+      "matched": [
+        "Chase Travelcsp",
+        "Lyftcsp",
+        "DoorDashcsp"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:13+00:00"
+    },
+    "csr": {
+      "matched": [
+        "StubHubcsr",
+        "Pelotoncsr"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:07+00:00"
+    },
+    "citi": {
+      "matched": [
+        "Citi Travelciti"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:05+00:00"
+    },
+    "double": {
+      "matched": [
+        "Citi Traveldouble"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:05+00:00"
+    },
+    "quest": {
+      "matched": [],
+      "offers": [],
+      "status": "changed",
+      "checked": "2026-12-30T23:12:06+00:00"
+    },
+    "cff": {
+      "matched": [
+        "Chase Travelcff",
+        "Diningcff"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:15+00:00"
+    },
+    "marriott": {
+      "matched": [
+        "Marriott Bonvoymarriott"
+      ],
+      "offers": [],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:07+00:00"
+    },
+    "amex": {
+      "matched": [],
+      "offers": [
+        {
+          "name": "Jack Rogers - Women's Footwear",
+          "amount": "$25",
+          "minimum": "$100",
+          "limit": 1,
+          "end": "2027-02-08"
+        },
+        {
+          "name": "CLEARSTEM",
+          "amount": "$15",
+          "minimum": "$75",
+          "limit": 2,
+          "end": "2027-03-03"
+        },
+        {
+          "name": "Guardian Bikes - Bikes for Kids",
+          "amount": "$60",
+          "minimum": "$300",
+          "limit": 1,
+          "end": "2027-01-31"
+        }
+      ],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:07+00:00"
+    },
+    "chase": {
+      "matched": [],
+      "offers": [
+        {
+          "name": "Turo",
+          "amount": "$20"
+        },
+        {
+          "name": "SeatGeek",
+          "amount": "5%"
+        },
+        {
+          "name": "YouTube TV",
+          "amount": "$20"
+        },
+        {
+          "name": "Little Caesars",
+          "amount": "5%"
+        }
+      ],
+      "status": "ok",
+      "checked": "2026-12-30T23:12:08+00:00"
+    }
+  }
+}
