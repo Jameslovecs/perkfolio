@@ -12,6 +12,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(refresh.extract('citi',text,day)['matched'], ['Citi Travelciti'])
         self.assertFalse(refresh.extract('citi',text.replace('$500','$600'),day)['matched'])
 
+    @patch('refresh.fetch',side_effect=['Incomplete page', refresh.RULES['quest']['checks']['Instacart']])
+    def test_retry(self, fetch):
+        result = refresh.check('quest')
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(result['matched'], ['Instacartquest'])
+        self.assertEqual(result['status'], 'changed')
+
     def test_amex(self):
         text = ('Log In to See More Offers Store Spend $100 or more, earn $10 back* '
                 'Earn a $10 statement credit after spending a minimum of $100 by 2/1/2026. See terms. Learn More')

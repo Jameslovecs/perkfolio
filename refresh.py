@@ -19,7 +19,7 @@ def clean(raw):
 
 
 def norm(value):
-    return ' '.join(re.sub('[®™℠*]', '', value).casefold().split())
+    return ' '.join(re.sub(r'\s*[-‐‑–—]\s*', '', re.sub('[®™℠*]', '', value)).casefold().split())
 
 
 def extract(key, text, today):
@@ -55,14 +55,14 @@ def fetch(key):
     url = RULES[key]['url']
     data = subprocess.check_output(['curl','-fsSL','--proto','=https','--retry','2',
                                     '--max-time','35','--max-filesize','12000000',
-                                    '-w','\n%{url_effective}',url],timeout=125)
+                                    '-w','\n%{url_effective}',url],timeout=95)
     raw, final = data.rsplit(b'\n',1)
     if urlsplit(final.decode()).hostname != urlsplit(url).hostname:
         raise ValueError('Unexpected issuer redirect')
     return clean(raw.decode('utf-8', 'replace'))
 
 
-def check(key):
+def attempt(key):
     try:
         text = fetch(key)
         now = dt.datetime.now(dt.timezone.utc)
@@ -70,6 +70,14 @@ def check(key):
     except Exception as e:
         print(key, type(e).__name__, file=sys.stderr)
         return dict(status='unavailable', matched=[], offers=[])
+
+
+def check(key):
+    result = attempt(key)
+    if result['status'] != 'ok':
+        print(key, 'rechecking', result['status'], file=sys.stderr)
+        result = attempt(key)
+    return result
 
 
 def main():
