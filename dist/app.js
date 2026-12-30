@@ -78,9 +78,26 @@ function mark(name) {
   const [bg, body] = marks.get(name) || ["#197259", esc(Array.from(name)[0])];
   return `<span class="mark" style="--bg:${bg}">${body}</span>`;
 }
-const label = (k) => cards[k].join(" ");
+const label = (k) =>
+  k === "amex"
+    ? "Amex Offers"
+    : k === "chase"
+      ? "Chase Offers"
+      : cards[k].join(" ");
+const issuer = (k) =>
+  k === "amex" ? "Amex" : k === "chase" ? "Chase" : cards[k][0];
+const originNote = (o) =>
+  o.user
+    ? t("Personal · Entered by you", "个人 · 自行录入")
+    : (o.targeted
+        ? t("Targeted · Check eligibility", "定向 · 请确认资格")
+        : t("Card benefit", "卡片权益")) +
+      " · " +
+      t("Checked ", "核对于 ") +
+      new Date(o.checked).toISOString().slice(0, 10) +
+      " UTC";
 const bottom = (k) =>
-  `<div class="row bottom"><i class="mini ${cards[k][0]} ${k}"></i>${label(k)}</div>`;
+  `<div class="row bottom"><i class="mini ${issuer(k)} ${k}"></i>${label(k)}</div>`;
 const cats = () =>
   t(
     [
@@ -102,7 +119,7 @@ const options = (list, v) =>
     .join("");
 const pages = () =>
   t(["Discover", "Saved", "My cards"], ["发现", "已收藏", "我的卡"]);
-const all = () => db.personal.concat(catalog);
+const all = () => db.personal.concat(publicItems());
 const expired = (o) => o.end && new Date(o.end + "T23:59:59.999") < new Date();
 const title = (o) => esc(t(o.en, o.zh));
 const subtitle = (o) =>
@@ -120,6 +137,7 @@ function toggle(o) {
   list();
 }
 function reset() {
+  kind = 0;
   bank = "";
   category = sort = 0;
   q.value = "";
@@ -151,8 +169,8 @@ function render() {
   ][page];
   $("#intro").textContent = [
     t(
-      "Find offers and benefits across your credit cards.",
-      "一站查看各张信用卡的优惠和权益。",
+      "Explore public offers and benefits. Check eligibility with your bank.",
+      "浏览公开优惠与权益，资格请以银行账户为准。",
     ),
     t(
       "Bookmarks and personal offers on this device.",
@@ -191,12 +209,20 @@ function render() {
   list();
 }
 function list() {
+  statusLine();
   const search = q.value.toLowerCase().trim().split(/\s+/);
   let items = all().filter(
     (o) =>
       (page === 1 ? saved(o) : !expired(o)) &&
+      (page !== 0 ||
+        !kind ||
+        (kind === 1
+          ? o.targeted
+          : kind === 2
+            ? !o.user && !o.targeted
+            : o.user)) &&
       (page !== 2 || db.mine.includes(o.card)) &&
-      (!bank || cards[o.card][0] === bank) &&
+      (!bank || issuer(o.card) === bank) &&
       (!category || o.category === category) &&
       search.every((term) =>
         [
@@ -229,7 +255,7 @@ function list() {
   $("#grid").innerHTML = items
     .map(
       (o) =>
-        `<article><div class="row">${mark(o.name)}<button class="merchant">${esc(o.name)}</button><button class="book ${saved(o) ? "on" : ""}" aria-label="${esc(o.name)} · ${saved(o) ? t("Unsave", "取消收藏") : t("Save", "收藏")}" aria-pressed="${saved(o)}">${icon("book", 23)}</button></div><strong>${title(o)}</strong><div class="sub">${expired(o) ? t("Expired · ", "已过期 · ") : ""}${subtitle(o)}${o.active ? t(" · Activated", " · 已激活") : ""}</div>${bottom(o.card)}</article>`,
+        `<article><div class="row">${mark(o.name)}<button class="merchant">${esc(o.name)}</button><button class="book ${saved(o) ? "on" : ""}" aria-label="${esc(o.name)} · ${saved(o) ? t("Unsave", "取消收藏") : t("Save", "收藏")}" aria-pressed="${saved(o)}">${icon("book", 23)}</button></div><strong>${title(o)}</strong><div class="sub">${expired(o) ? t("Expired · ", "已过期 · ") : ""}${subtitle(o)}${o.active ? t(" · Activated", " · 已激活") : ""}</div>${bottom(o.card)}<small class="provenance">${originNote(o)}</small></article>`,
     )
     .join("");
   document.querySelectorAll("article").forEach((el, i) => {
@@ -240,7 +266,7 @@ function list() {
     let setup = page === 2 && !db.mine.length,
       empty = page === 1 && !db.saved.length;
     $("#grid").innerHTML =
-      `<div class="empty"><h2>${setup ? t("Which cards do you use?", "你使用哪些卡？") : empty ? t("No saved offers yet", "还没有收藏") : t("No matching offers", "没有匹配的优惠")}</h2><button>${setup ? t("Choose cards", "选择卡片") : empty ? t("Discover offers", "浏览优惠") : t("Clear filters", "清除筛选")}</button></div>`;
+      `<div class="empty"><h2>${setup ? t("Which cards do you use?", "你使用哪些卡？") : empty ? t("No saved offers yet", "还没有收藏") : page === 1 && !all().some(saved) ? t("Saved offers are no longer listed or awaiting verification", "收藏的优惠已下架或正在等待核对") : t("No matching offers", "没有匹配的优惠")}</h2><button>${setup ? t("Choose cards", "选择卡片") : empty ? t("Discover offers", "浏览优惠") : t("Clear filters", "清除筛选")}</button></div>`;
     $(".empty button").onclick = setup
       ? manage
       : () => {
@@ -263,8 +289,18 @@ function show(html) {
 }
 function detail(o) {
   show(
-    `<div class="row">${mark(o.name)}<h2>${esc(o.name)}</h2></div><strong>${title(o)}</strong>${subtitle(o)}${bottom(o.card)}<p>${esc(t(o.terms, o.termsCN))}</p>${o.user ? '<button class="secondary" id="edit">' + t("Edit personal offer", "编辑个人优惠") + "</button>" : `<a href="${links[o.card]}" target="_blank" rel="noopener noreferrer">${t("View issuer terms", "查看发卡行条款")}</a>`}<button class="primary" id="save">${saved(o) ? t("Remove from saved", "取消收藏") : t("Save offer", "收藏优惠")}</button>${o.user ? '<button class="danger">' + t("Delete offer", "删除优惠") + "</button>" : ""}`,
+    `<div class="row">${mark(o.name)}<h2>${esc(o.name)}</h2></div><strong>${title(o)}</strong>${subtitle(o)}${bottom(o.card)}<small class="provenance">${originNote(o)}</small><p>${esc(t(o.terms, o.termsCN))}</p>${o.user ? '<button class="secondary" id="edit">' + t("Edit personal offer", "编辑个人优惠") + "</button>" : `<a href="${links[o.card]}" target="_blank" rel="noopener noreferrer">${t("Open issuer page", "查看发卡行页面")}</a>`}${o.targeted ? '<button class="secondary" id="copy">' + t("Record on my card", "记录到我的卡") + "</button>" : ""}<button class="primary" id="save">${saved(o) ? t("Remove from saved", "取消收藏") : t("Save offer", "收藏优惠")}</button>${o.user ? '<button class="danger">' + t("Delete offer", "删除优惠") + "</button>" : ""}`,
   );
+  if (o.targeted)
+    $("#copy").onclick = () =>
+      add({
+        name: o.name,
+        bank: issuer(o.card),
+        category: o.category,
+        end: o.end,
+        en: t(o.en, o.zh),
+        terms: t(o.sub, o.cn) + " · " + t(o.terms, o.termsCN),
+      });
   $("#save").onclick = () => {
     toggle(o);
     modal.close();
@@ -304,8 +340,9 @@ function manage() {
 }
 function add(o = {}) {
   show(`<h2>${o.id ? t("Edit offer", "编辑优惠") : t("Add offer", "添加优惠")}</h2><p>${t("Saved on this device. Leave out card numbers and account details.", "仅存于此设备。请勿输入卡号和账户信息。")}</p><form>
- <label>${t("Merchant", "商家")}<input required maxlength="50" name="merchant" placeholder="Best Buy" value="${esc(o.name)}"></label>
+ <label>${t("Merchant", "商家")}<input required maxlength="100" name="merchant" placeholder="Best Buy" value="${esc(o.name)}"></label>
  <label>${t("Card", "信用卡")}<select name="card">${Object.keys(cards)
+   .filter((k) => !o.bank || issuer(k) === o.bank)
    .map(
      (k) =>
        `<option value="${k}" ${k === (o.card || db.mine[0]) ? "selected" : ""}>${label(k)}</option>`,
@@ -349,8 +386,12 @@ function add(o = {}) {
 }
 function about() {
   show(
-    `<h2>${t("Sources & privacy", "数据来源与隐私")}</h2><p>${t("Public benefits are summarized by hand from U.S. issuer pages. Open a benefit for its official terms. Benefits can change and may require enrollment.", "公开权益由美国发卡行网页手动整理，点击权益可查看官方条款。权益可能变化，部分需注册。")}</p><p>${t("Add targeted bank offers manually. Saving does not activate an offer. We never connect to your bank.", "定向优惠需手动添加。收藏不会激活优惠。本站不连接银行账户。")}</p><p>${t("Cards, bookmarks and personal offers stay in this browser. Clearing site data removes them. Anyone using this browser profile can see them.", "卡片、收藏和个人优惠保存在本浏览器。清除网站数据后记录将丢失。使用同一浏览器配置的人也可查看。")}</p>`,
+    `<h2>${t("Sources & privacy", "数据来源与隐私")}</h2><p>${t("Daily checks compare selected benefit terms with issuer pages and import supported public Amex and Chase offers. Unmatched benefits are hidden. After 36 hours without a fresh check, public results are hidden. Only your bank can confirm eligibility.", "每日检查部分权益条款，并导入支持的 Amex 和 Chase 公开商家优惠。未匹配或超过 36 小时未更新的结果将隐藏。请向银行核实资格。")}</p><p>${t("Add targeted bank offers manually. Saving does not activate an offer. We never connect to your bank.", "定向优惠需手动添加。收藏不会激活优惠。本站不连接银行账户。")}</p><p>${t("Cards, bookmarks and personal offers stay in this browser. Clearing site data removes them. Anyone using this browser profile can see them.", "卡片、收藏和个人优惠保存在本浏览器。清除网站数据后记录将丢失。使用同一浏览器配置的人也可查看。")}</p>${report()}`,
   );
+  $("#retry").onclick = () => {
+    modal.close();
+    loadFeed();
+  };
 }
 $("#logo").onclick = () => {
   page = 0;
@@ -364,3 +405,14 @@ $("#lang").onclick = () => {
 $("#add").onclick = () => add();
 q.oninput = list;
 render();
+
+if (typeof fetch === "function") {
+  loadFeed();
+  setInterval(loadFeed, 3600000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      list();
+      loadFeed();
+    }
+  });
+}

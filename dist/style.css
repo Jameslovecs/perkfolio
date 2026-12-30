@@ -518,3 +518,58 @@ dialog a {
     padding: 9px 7px;
   }
 }
+#health {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #356956;
+  text-align: left;
+  padding: 14px 0 0;
+  display: block;
+}
+#health.warn {
+  color: #8c5016;
+}
+#types {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+#types:not(:empty) {
+  margin: 16px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+#types button {
+  padding: 6px 0 10px;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+#types [aria-pressed="true"] {
+  color: var(--green);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.source {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.provenance {
+  display: block;
+  margin: 10px 0 0;
+  color: #526c61;
+  font-size: 0.81rem;
+}
+#summary {
+  margin-top: 17px;
+}
+@media (max-width: 520px) {
+  #types {
+    gap: 12px;
+  }
+  #types button {
+    font-size: 0.81rem;
+  }
+  #health {
+    font-size: 0.78rem;
+  }
+}

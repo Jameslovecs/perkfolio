@@ -16,14 +16,31 @@ Open http://localhost:8000. There is no build step, server database, analytics, 
 
 - Search for Uber to compare Gold and Platinum. Open a result for its issuer link. Bookmark it and visit Saved.
 - Select your products in My cards. Add offer lets you enter a targeted deal, assign a card, record expiry and mark it activated. Personal offers are automatically saved. Open one to edit or delete it.
-- Expired entries disappear from Discover and My cards after a refresh. Saved entries stay available for review. Expiration uses the browser's local end of day. Check issuer time zones.
+- Expired entries disappear from Discover and My cards after a refresh. Saved personal entries stay available for review. Public bookmarks are shown only while the source still lists the offer and its checks pass. Expiration uses the browser's local end of day. Check issuer time zones.
 - Change language in the header. Merchant names, card names and user-entered text retain their original spelling.
 
-## Scope and privacy
+## Daily issuer data
 
-Public US benefits are manually summarized from issuer links in dist/data.js. Each product key maps to a source and a card label. Check issuer terms before relying on a benefit. Add catalog rows using the existing bilingual schema, optional ISO expiry and a unique merchant/card combination. Some products are available only for personal entries.
+[Refresh history and manual runs](https://github.com/Jameslovecs/perkfolio/actions/workflows/refresh.yml) · [Latest feed](https://raw.githubusercontent.com/Jameslovecs/perkfolio/main/dist/feed.json)
 
-No bank connection, automatic enrollment, automated feed, shared submission database or account sync. Saving is local to the current browser profile and origin (localStorage key perkfolio). Clearing site data removes entries. Never enter card numbers, login credentials or sensitive account data.
+The public repository runs a standard Linux GitHub Actions job daily at 12:17 UTC. GitHub can delay scheduled runs. No paid runners or external API keys are needed. The workflow uses the job-scoped GitHub token to commit only dist/feed.json. The deployed page reads the public JSON at startup, when reopened and hourly. It sends no search or wallet data with the request. For a fork, change feedURL in dist/live.js and enable Actions on the default branch.
+
+- Merchant offers are **targeted**. The parser imports supported spend/credit formats from Amex Offers and featured maximum cash back from Chase Offers. Check your bank before spending. Chase’s public headlines omit restrictions. There is no personal account access or Citi targeted feed.
+- Card benefits use curated bilingual summaries. Each refresh checks selected key phrases against official product pages. This checks specific amounts and conditions, not every exclusion. To change coverage, update both rules.json and dist/data.js, verify the official terms and redeploy the static site. Daily feed changes do not require deployment.
+- Incomplete reads get a second attempt. Missing or changed terms suppress unmatched records. The job publishes partial coverage and signals a failure for review. Check the workflow logs for the source key, compare the official page and update the rule and summary together. Run the workflow again and verify the feed timestamp, source status and site. Results marked as snapshots are browser-cached or bundled. Public data older than 36 hours is hidden.
+- Click the last check time for per-source timestamps. Record on my card creates an independent local copy after you verify eligibility. It does not enroll you or track subsequent changes.
+
+For a manual check from the project root, use Python 3.10+ and curl with outbound HTTPS. These commands overwrite the local snapshot only.
+
+```sh
+python3 -m unittest test_refresh
+python3 refresh.py
+python3 refresh.py --check
+```
+
+## Privacy
+
+No bank connection, automatic enrollment, shared submission database or account sync. Saving is local to the current browser profile and origin (localStorage key perkfolio). Clearing site data removes entries. Never enter card numbers, login credentials or sensitive account data.
 
 ## Tests
 
