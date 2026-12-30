@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T23:12:15+00:00",
+  "updated": "2026-12-30T23:12:40+00:00",
   "sources": {
     "plat": {
       "matched": [
@@ -10,7 +10,7 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:04+00:00"
+      "checked": "2026-12-30T23:12:32+00:00"
     },
     "gold": {
       "matched": [
@@ -19,7 +19,7 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:04+00:00"
+      "checked": "2026-12-30T23:12:32+00:00"
     },
     "delta": {
       "matched": [
@@ -28,7 +28,7 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:04+00:00"
+      "checked": "2026-12-30T23:12:32+00:00"
     },
     "hilton": {
       "matched": [
@@ -36,15 +36,13 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:04+00:00"
+      "checked": "2026-12-30T23:12:32+00:00"
     },
     "aspire": {
-      "matched": [
-        "Hilton Resortsaspire"
-      ],
+      "matched": [],
       "offers": [],
-      "status": "ok",
-      "checked": "2026-12-30T23:12:05+00:00"
+      "status": "changed",
+      "checked": "2026-12-30T23:12:32+00:00"
     },
     "csp": {
       "matched": [
@@ -54,7 +52,7 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:13+00:00"
+      "checked": "2026-12-30T23:12:33+00:00"
     },
     "csr": {
       "matched": [
@@ -63,7 +61,7 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:07+00:00"
+      "checked": "2026-12-30T23:12:39+00:00"
     },
     "citi": {
       "matched": [
@@ -71,7 +69,7 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:05+00:00"
+      "checked": "2026-12-30T23:12:33+00:00"
     },
     "double": {
       "matched": [
@@ -79,13 +77,16 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:05+00:00"
+      "checked": "2026-12-30T23:12:33+00:00"
     },
     "quest": {
-      "matched": [],
+      "matched": [
+        "United Airlinesquest",
+        "Instacartquest"
+      ],
       "offers": [],
-      "status": "changed",
-      "checked": "2026-12-30T23:12:06+00:00"
+      "status": "ok",
+      "checked": "2026-12-30T23:12:40+00:00"
     },
     "cff": {
       "matched": [
@@ -94,7 +95,7 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:15+00:00"
+      "checked": "2026-12-30T23:12:37+00:00"
     },
     "marriott": {
       "matched": [
@@ -102,7 +103,7 @@
       ],
       "offers": [],
       "status": "ok",
-      "checked": "2026-12-30T23:12:07+00:00"
+      "checked": "2026-12-30T23:12:37+00:00"
     },
     "amex": {
       "matched": [],
@@ -130,7 +131,7 @@
         }
       ],
       "status": "ok",
-      "checked": "2026-12-30T23:12:07+00:00"
+      "checked": "2026-12-30T23:12:38+00:00"
     },
     "chase": {
       "matched": [],
@@ -153,7 +154,7 @@
         }
       ],
       "status": "ok",
-      "checked": "2026-12-30T23:12:08+00:00"
+      "checked": "2026-12-30T23:12:38+00:00"
     }
   }
 }
